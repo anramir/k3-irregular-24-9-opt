@@ -1,0 +1,269 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=24mm,headheight=22pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem,graphicx,xcolor,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,pdfencoding=auto]{hyperref}
+
+\hypersetup{
+  pdftitle={Exact Minimum Triangles in 9-Regular K3-Irregular Graphs of Order 24 and a New 16-Regular Example of Order 36},
+  pdfauthor={Andr\'es Ram\'irez Mart\'in}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Exact Minimum Triangles in $(24,9)$ $K_3$-Irregular Graphs}}
+\fancyhead[R]{\small Andr\'es Ram\'irez Mart\'in}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+
+\title{\textbf{Exact Minimum Triangles in $9$-Regular $K_3$-Irregular Graphs of Order $24$ \\ and a New $16$-Regular Example of Order $36$}}
+
+\author{Andr\'es Ram\'irez Mart\'in\\[2pt]
+\small Independent Researcher\\
+\small \url{https://github.com/anramir/k3-irregular-24-9-opt}}
+
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+A finite simple graph $G = (V, E)$ with $T(G)$ triangles is \emph{$K_3$-irregular} if its vertices belong to pairwise distinct numbers of triangles $t_G(v)$. Building on Quintero's refutation of $T(G) > |E(G)|$ (AIRR record \texttt{ARR-2026-4VAZYHXK6791B9TF}, Dec.\ 2026), we resolve the exact minimum triangle count among $9$-regular $K_3$-irregular graphs of order $24$ (Open Problem~3): we construct a connected graph $G^*_{24,9}$ with $|E| = 108$, $T(G^*_{24,9}) = 92$ ($T - |E| = -16$, $T/|E| = 23/27 \approx 0.8519$), and consecutive $K_3$-degrees $t(v) = v \in \{0, 1, \dots, 23\}$, attaining the universal distinctness lower bound $\ceil{24 \cdot 23 / 6} = 92$ and improving the previous best $T = 100$ by $8$ triangles. We also construct a connected $16$-regular $K_3$-irregular graph $G_{36,16}$ on $36$ vertices ($|E| = 288$, $T = 254$, $T - |E| = -34$, $T/|E| = 127/144 \approx 0.8819$) outside the published $24$-witness catalog, and report multi-billion-move parallel tempering search bounds on five tight instances, including $(20, 9)$ and $(22, 9)$. Both $G^*_{24,9}$ (together with the universal bound $T(H) \ge 92$ over all $K_3$-irregular graphs of order $24$) and $G_{36,16}$ are formally verified inside the pure Lean~4 kernel (\texttt{v4.34.1}) with zero \texttt{sorry}, zero \texttt{native\_decide}, and standard axioms only.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 05C07, 05C35, 68V15.\\
+\textbf{Keywords:} regular graph, $K_3$-irregular graph, triangle-distinct graph, triangles versus edges, formal verification, Lean~4.
+
+\section{Introduction}
+
+For a finite simple graph $G = (V, E)$, let
+\[
+  t_G(v) \coloneqq |\{\{u, w\} \subseteq N_G(v) : uw \in E(G)\}|
+\]
+denote the \emph{$K_3$-degree} (or \emph{triangle-degree}) of $v \in V$, and let $T(G) \coloneqq \frac{1}{3}\sum_{v \in V} t_G(v)$ be the number of triangles in $G$. A graph is \emph{$K_3$-irregular} (or \emph{triangle-distinct}) if $t_G$ is injective on $V$~\cite{Char:87,Char-Erd-Oell:88,dist-triangle:2024}.
+
+Following the first regular $K_3$-irregular examples of Stevanovi\'c et~al.~\cite{reg-triangle:24}, Hak, Kozerenko, and Serdiuk~\cite{Hak:25,Hak:26} and Zhang~\cite{Zhang:26} established that nontrivial $r$-regular $K_3$-irregular graphs exist if and only if $r \ge 9$. Recently, Quintero~\cite{Quintero:26} refuted Question~2 of~\cite{Hak:25} (showing $T(G) < |E(G)|$ for all $9 \le r \le 25$ and via an infinite family with $T/|E| < 442/475$), resolved $(n, r) = (22, 9)$ with $|E| = T = 99$, proved $6T(G) \ge 4|E(G)| + n$, and posed four open problems~\cite[Section~6]{Quintero:26}. In particular, Open Problem~3 asked for the exact minimum of $T(G)$ among $9$-regular $K_3$-irregular graphs of order $24$, previously bounded in $[92, 100]$.
+
+\subsection{Main results}
+
+\begin{theorem}[Exact minimum triangles for $(n, r) = (24, 9)$]\label{thm:opt24r9}
+Let $\mathcal{R}(24, 9)$ denote the class of finite simple $9$-regular $K_3$-irregular graphs on $24$ vertices. Then
+\[
+  \min_{G \in \mathcal{R}(24, 9)} T(G) \;=\; 92.
+\]
+Specifically, there exists a connected graph $G^*_{24,9} \in \mathcal{R}(24, 9)$ with $|E(G^*_{24,9})| = 108$, $T(G^*_{24,9}) = 92$ ($T - |E| = -16$, $T/|E| = 23/27 \approx 0.851852$), diameter~$3$, clique number $\omega(G^*_{24,9}) = 6$, exact maximum bipartition cut $82/108$ ($75.9\%$), and $K_3$-degrees $t(v) = v$ for every $0 \le v \le 23$ (in particular, $v = 0$ is triangle-free). Conversely, every $K_3$-irregular simple graph $H$ on $24$ vertices satisfies $T(H) \ge 92$.
+\end{theorem}
+
+\begin{theorem}[New $16$-regular counterexample of order $36$]\label{thm:new36r16}
+There exists a connected $16$-regular $K_3$-irregular simple graph $G_{36,16}$ on $n = 36$ vertices with $|E(G_{36,16})| = 288$, $T(G_{36,16}) = 254$ ($T - |E| = -34$, $T/|E| = 127/144 \approx 0.881944$), diameter~$3$, clique number $\omega(G_{36,16}) = 4$, bipartition cut $258/288$ ($89.6\%$), and $K_3$-degrees spanning $[3, 46]$ with consecutive values $3, 4, \dots, 32$ on its first $30$ vertices.
+\end{theorem}
+
+Both theorems and Lemma~\ref{lem:floor} are formally verified inside the pure Lean~4 kernel (\texttt{v4.34.1})~\cite{demoura2021} with zero \texttt{sorry}, zero \texttt{native\_decide}, and standard axioms only.
+
+\section{Universal Distinctness Floor and Sharpness at \texorpdfstring{$(24, 9)$}{(24, 9)}}
+
+\begin{lemma}[Universal distinctness lower bound]\label{lem:floor}
+For every finite simple $K_3$-irregular graph $H$ on $n \ge 1$ vertices,
+\[
+  6\,T(H) \;=\; 2\sum_{v \in V(H)} t_H(v) \;\ge\; n(n - 1),
+\]
+and hence $T(H) \ge \ceil{n(n - 1)/6}$. For $n = 24$, $T(H) \ge 92$, with equality if and only if $\{t_H(v) : v \in V(H)\} = \{0, 1, \dots, 23\}$.
+\end{lemma}
+
+\begin{proof}
+Since $t_H : V(H) \to \mathbb{N}$ is injective on $n$ vertices, sorting the $n$ distinct nonnegative integers $t_0 < t_1 < \dots < t_{n-1}$ gives $t_i \ge i$ for each $0 \le i \le n - 1$. Double-counting triangles by vertices yields
+\[
+  3\,T(H) \;=\; \sum_{v \in V(H)} t_H(v) \;=\; \sum_{i=0}^{n-1} t_i \;\ge\; \sum_{i=0}^{n-1} i \;=\; \frac{n(n - 1)}{2}.
+\]
+Setting $n = 24$ gives $3\,T(H) \ge 276$, so $T(H) \ge 92$, with equality forcing $t_i = i$ for all $0 \le i \le 23$.
+\end{proof}
+
+Previously, the best known $(24, 9)$ graph had $T = 100$ and $K_3$-degrees $\{1, \dots, 24\}$~\cite{Quintero:26}, $8$ triangles above the floor $92$. Our explicit witness realizes the exact tight spectrum $\{0, 1, \dots, 23\}$ (Table~\ref{tab:adj24r9}), proving sharpness of Lemma~\ref{lem:floor} at $(24, 9)$ despite the non-bipartite constraint $n = 24 > 2r = 18$ and Lemma~1.2(b) of~\cite{Quintero:26}, which permits $t(v) \ge 0$ whenever $n \ge 2r$.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Adjacency lists and $K_3$-degrees of $G^*_{24,9}$ ($n = 24, r = 9, |E| = 108, T = 92, T - |E| = -16, T/|E| = 23/27$), canonically labeled so that $t(v) = v$ for all $0 \le v \le 23$.}
+\label{tab:adj24r9}
+\begin{tabular}{rrl@{\qquad}rrl}
+\toprule
+$v$ & $t(v)$ & Neighbors of $v$ & $v$ & $t(v)$ & Neighbors of $v$ \\
+\midrule
+0 & 0 & 3, 4, 5, 6, 8, 9, 10, 12, 14 & 12 & 12 & 0, 1, 7, 17, 18, 20, 21, 22, 23 \\
+1 & 1 & 3, 4, 5, 6, 8, 10, 12, 14, 16 & 13 & 13 & 3, 4, 5, 8, 9, 14, 15, 18, 19 \\
+2 & 2 & 3, 4, 5, 6, 8, 9, 10, 14, 16 & 14 & 14 & 0, 1, 2, 11, 13, 15, 16, 18, 19 \\
+3 & 3 & 0, 1, 2, 7, 11, 13, 15, 21, 22 & 15 & 15 & 3, 4, 6, 9, 13, 14, 16, 18, 19 \\
+4 & 4 & 0, 1, 2, 7, 11, 13, 15, 18, 20 & 16 & 16 & 1, 2, 7, 9, 11, 14, 15, 18, 19 \\
+5 & 5 & 0, 1, 2, 7, 11, 13, 17, 18, 19 & 17 & 17 & 5, 6, 9, 10, 12, 20, 21, 22, 23 \\
+6 & 6 & 0, 1, 2, 11, 15, 17, 20, 21, 23 & 18 & 18 & 4, 5, 11, 12, 13, 14, 15, 16, 19 \\
+7 & 7 & 3, 4, 5, 8, 9, 12, 16, 22, 23 & 19 & 19 & 5, 9, 10, 11, 13, 14, 15, 16, 18 \\
+8 & 8 & 0, 1, 2, 7, 13, 20, 21, 22, 23 & 20 & 20 & 4, 6, 8, 10, 12, 17, 21, 22, 23 \\
+9 & 9 & 0, 2, 7, 11, 13, 15, 16, 17, 19 & 21 & 21 & 3, 6, 8, 10, 12, 17, 20, 22, 23 \\
+10 & 10 & 0, 1, 2, 17, 19, 20, 21, 22, 23 & 22 & 22 & 3, 7, 8, 10, 12, 17, 20, 21, 23 \\
+11 & 11 & 3, 4, 5, 6, 9, 14, 16, 18, 19 & 23 & 23 & 6, 7, 8, 10, 12, 17, 20, 21, 22 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Search Methodology and Empirical Bounds}
+
+\subsection{Parallel Tempering search formulation}
+Each $r$-regular graph on $n \le 63$ vertices is encoded via $64$-bit adjacency masks together with vertex $K_3$-degrees $t(v)$ and a frequency histogram $c_k = |\{v \in V : t(v) = k\}|$. A degree-preserving $2$-switch replacing edges $ab, cd \in E$ by non-edges $ac, bd \notin E$ decomposes into four elementary single-edge toggles. Each toggle traverses only the common neighborhood $N(x) \cap N(y)$ via bitwise conjunction and hardware population-count instructions, updating $T$, $t(\cdot)$, the collision count $f_0 = \sum_k \binom{c_k}{2}$, and adjacent-bin proximity penalties $f_1 = \sum_k c_k c_{k+1}$ and $f_2 = \sum_k c_k c_{k+2}$ in $\mathcal{O}(r)$ operations, with exact reversal on rejection.
+
+To traverse energy barriers near $f_0 = 0$, the search executes $8{,}192$ concurrent Markov chains ($128$ blocks $\times$ $64$ lanes) under in-block \emph{Parallel Tempering} (Replica Exchange):
+\begin{itemize}[itemsep=2pt]
+  \item Within each $64$-lane block, chains span a geometric temperature ladder $T_{\mathrm{rank}} \in [0.5, 250.0]$ calibrated to collision penalty $W_0 = 100$. Every $500$ $2$-switches, even--odd adjacent-rank Metropolis replica swaps occur in shared memory without copying graph states.
+  \item Across blocks, a portfolio varies proximity weights $(w_1, w_2)$, triangle-excess weight $w_T$, conflict-directed proposal rates ($30\%$--$70\%$), and staggered target caps $T_{\mathrm{cap}}$.
+  \item Between batches, an exact $1$-switch neighborhood polish refines elite $f_0 = 1$ and low-$T$ $f_0 = 0$ graphs and injects improved elites into selected cold lanes.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/ratio_comparison.png}
+\caption{Comparison of triangle-to-edge ratios $T(G)/|E(G)|$ across $9 \le r \le 25$: the $24$ witnesses of Quintero~\cite{Quintero:26}, our optimal $G^*_{24,9}$ ($T = 92$, achieving the exact distinctness floor), and our new $G_{36,16}$ ($T = 254$).}
+\label{fig:ratios}
+\end{figure}
+
+\subsection{Computational setup and empirical search bounds}
+All GPU searches were executed on a single unified-memory NVIDIA GB10 system (\texttt{sm\_121a}). Table~\ref{tab:campaigns} summarizes the campaigns. Beyond locating $G^*_{24,9}$ ($T = 92$) and $G_{36,16}$ ($T = 254$), multi-billion-move runs tested five previously published tight instances. On $(20, 9)$, $1.26 \times 10^{10}$ $2$-switches (more than $5\times$ the $2.36 \times 10^9$ moves reported in~\cite{Quintero:26}) repeatedly reached $f_0 = 1$ ($19/20$ distinct $K_3$-degrees, $T = 100$, spectrum $[6..14, 15, 15, 16..24]$) without attaining $f_0 = 0$, while $(22, 9)$ resisted $8.11 \times 10^9$ moves below $T = 99$.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Summary of GPU Parallel Tempering search campaigns and comparison with Quintero~\cite{Quintero:26}.}
+\label{tab:campaigns}
+\begin{tabular}{lrrrrrrrrl}
+\toprule
+$(n, r)$ & $|E|$ & $T_{\min}$ & Prev.\ $T$ & GPU Moves & Rate (M/s) & Best $T$ & $f_0$ & $T/|E|$ & Status \\
+\midrule
+\textbf{(24, 9)} & 108 & 92 & 100 & $8.27 \times 10^9$ & 137.0 & \textbf{92} & 0 & \textbf{23/27} (0.8519) & \textbf{Exact minimum proved} \\
+\textbf{(36, 16)} & 288 & 210 & --- & $1.04 \times 10^{10}$ & 76.6 & \textbf{254} & 0 & \textbf{127/144} (0.8819) & \textbf{New parameter pair} \\
+(20, 9) & 90 & --- & open & $1.26 \times 10^{10}$ & 139.1 & 100 & 1 & --- & $19/20$ distinct barrier \\
+(22, 9) & 99 & 77 & 99 & $8.11 \times 10^9$ & 134.2 & 99 & 0 & 1.0000 & Matched; $T<99$ unfound \\
+(24, 10) & 120 & 92 & 108 & $7.95 \times 10^9$ & 131.6 & 108 & 0 & 0.9000 & Held firm from seed \\
+(32, 14) & 224 & 166 & 198 & $5.24 \times 10^9$ & 87.2 & 198 & 0 & 0.8839 & Held firm from seed \\
+(38, 16) & 304 & 235 & 240 & $6.55 \times 10^9$ & 72.7 & 240 & 0 & 15/19 (0.7895) & Held firm from seed \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Pure-Kernel Lean~4 Verification and Independent Audit}
+
+Both explicit witnesses were cross-checked independently by a standalone standard-library Python verifier confirming simplicity, $r$-regularity, exact agreement between $\mathcal{O}(n^3)$ triple enumeration and common-neighbor bitmask counting for $t_G(v)$, connectivity, and canonical McKay \texttt{graph6} encoding.
+
+To eliminate any reliance on heuristic software or compiler trust assumptions, Theorems~\ref{thm:opt24r9} and~\ref{thm:new36r16} and Lemma~\ref{lem:floor} were formalized in pure \textbf{Lean~4} core (\texttt{v4.34.1}, zero external dependencies)~\cite{demoura2021}. Every finite certificate reduces directly inside the Lean proof kernel via \texttt{decide}, with zero \texttt{sorry}, zero \texttt{admit}, and zero \texttt{native\_decide}. All modules compile with zero warnings and zero errors, and axiom inspection confirms dependence solely on standard Lean axioms (Table~\ref{tab:lean}). As negative controls, mutating $T(G^*_{24,9}) = 92 \to 91$, the universal bound $T(H) \ge 92 \to 93$, or $T(G_{36,16}) = 254 \to 253$ causes immediate kernel rejection.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Pure-kernel Lean~4 (\texttt{v4.34.1}) verification modules ($0$ errors, $0$ warnings, zero \texttt{sorry}, zero \texttt{native\_decide}).}
+\label{tab:lean}
+\begin{tabular}{lll}
+\toprule
+Module & Key Exported Theorems & Standard Axioms \\
+\midrule
+\texttt{Opt24r9.lean} & \texttt{universal\_lower\_bound\_24}, \texttt{opt24r9\_exact\_minimum} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{AllRecords.lean} & \texttt{new36r16\_isK3Irregular} & \texttt{[propext]} \\
+\texttt{AllRecords.lean} & \texttt{new36r16\_numTriangles}, \texttt{new36r16\_isConnected} & \texttt{[propext, Quot.sound]} \\
+\texttt{AllRecords.lean} & \texttt{all\_records\_verified} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Limitations}
+
+Three scope boundaries apply to these results. First, while Theorem~\ref{thm:opt24r9} resolves the exact minimum at $(24, 9)$ unconditionally, Theorem~\ref{thm:new36r16} establishes only an upper bound $T_{\min}(36, 16) \le 254$ (above the distinctness floor $210$). Second, the failed searches on $(20, 9)$ and on $T < 99$ at $(22, 9)$ (as well as $(24, 10)$, $(32, 14)$, and $(38, 16)$) are empirical heuristic bounds, not non-existence or optimality proofs. Third, all formal certificates check the explicit witnesses and universal floor without characterizing uniqueness of $G^*_{24,9}$ up to isomorphism.
+
+\section*{AI Assistance Disclosure}
+
+AI-assisted tooling (Antigravity) supported search orchestration, drafting of the CUDA Parallel Tempering solver and Lean~4 formalizations, verification automation, and manuscript editing. Every graph witness was independently verified by exact Python arithmetic and formally proved inside the pure Lean~4 proof kernel using standard axioms only. The author, Andr\'es Ram\'irez Mart\'in, directed, reviewed, verified, and assumes full responsibility for this manuscript and its accompanying repository.
+
+\section*{Code Availability and Acknowledgments}
+
+All source code, standalone verifiers, canonical witness records, figures, and pure-kernel Lean~4 proofs are maintained at \url{https://github.com/anramir/k3-irregular-24-9-opt} (source code under Apache-2.0; manuscript, figures, and graph witnesses under CC-BY-4.0). We gratefully acknowledge Bernardo Quintero's open repository and published witnesses~\cite{Quintero:26}, which directly motivated and seeded these comparisons.
+
+\appendix
+\section{Canonical \texttt{graph6} Encodings}
+
+Vertices are ordered in nondecreasing $K_3$-degree order:
+\begin{itemize}[itemsep=3pt]
+  \item $G^*_{24,9}$ ($n = 24, r = 9, |E| = 108, T = 92$, $\mathrm{diam} = 3, \omega = 6$, max cut $82/108$):
+  \begin{center}
+  \texttt{\small WFzf?z\`{}gV?BqoOFK[?gsbWTKEY?WNoGzsIiCCi\`{}GbSH\_\textbackslash{}Of}
+  \end{center}
+  \item $G_{36,16}$ ($n = 36, r = 16, |E| = 288, T = 254$, $\mathrm{diam} = 3, \omega = 4$, cut $258/288$, broken across two lines for display only):
+  \begin{center}
+  \texttt{\scriptsize c?B\textasciitilde{}vrw\}Fo\textasciicircum{}?\}?\{?\textasciicircum{}?Fo?@\textasciitilde{}\textasciitilde{}w?GN\}no?Fg?A@\textbackslash{}]o?O\_\textasciitilde{}kN@\}tQ@\\
+  t|G?\}\}t?M\textasciicircum{}bS@\textasciitilde{}hIGCnthGNdaOlo@K]cAnjj@?Nv[Sro?ryT?Jgktx}
+  \end{center}
+\end{itemize}
+
+\begin{thebibliography}{9}
+\raggedright
+\footnotesize\itemsep=2pt
+
+\bibitem{dist-triangle:2024}
+Z.~Berikkyzy, B.~Bjorkman, H.~S.~Blake, S.~Jahanbekam, L.~Keough, K.~Moss, D.~Rorabaugh, and S.~Shan,
+Triangle-degree and triangle-distinct graphs,
+\textit{Discrete Math.} \textbf{347} (2024), Paper No.~113695.
+
+\bibitem{Char-Erd-Oell:88}
+G.~Chartrand, P.~Erd\H{o}s, and O.~R.~Oellermann,
+How to define an irregular graph,
+\textit{College Math. J.} \textbf{19} (1988), 36--42.
+
+\bibitem{Char:87}
+G.~Chartrand, K.~S.~Holbert, O.~R.~Oellermann, and H.~C.~Swart,
+$F$-degrees in graphs,
+\textit{Ars Combin.} \textbf{24} (1987), 133--148.
+
+\bibitem{demoura2021}
+L.~de Moura and S.~Ullrich,
+The Lean~4 theorem prover and programming language,
+in \textit{Automated Deduction -- CADE 28}, LNCS \textbf{12699}, pp.~625--635 (Springer, 2021).
+
+\bibitem{Hak:25}
+A.~Hak, S.~Kozerenko, and A.~Serdiuk,
+Regular $K_3$-irregular graphs,
+preprint, 2025 (v2, Aug.~2026), \href{https://arxiv.org/abs/2507.18776}{arXiv:2507.18776v2}.
+
+\bibitem{Hak:26}
+A.~Hak, S.~Kozerenko, and A.~Serdiuk,
+There is no $8$-regular $K_3$-irregular graph,
+preprint, 2026 (v3, Oct.~2026), \href{https://arxiv.org/abs/2609.37978}{arXiv:2609.37978v3}.
+
+\bibitem{Quintero:26}
+B.~Quintero,
+Regular $K_3$-irregular graphs with fewer triangles than edges, and a $9$-regular example of order~$22$,
+AIRR.SCIENCE record \texttt{ARR-2026-4VAZYHXK6791B9TF} (v1, Dec.~17, 2026),
+\href{https://airr.science/papers/ARR-2026-4VAZYHXK6791B9TF/}{airr.science/papers/ARR-2026-4VAZYHXK6791B9TF/};
+formal repository: \url{https://github.com/king-tero/regular-k3-irregular-graphs}.
+
+\bibitem{reg-triangle:24}
+D.~Stevanovi\'c, M.~Ghebleh, G.~Caporossi, A.~Vijayakumar, and S.~Stevanovi\'c,
+On regular triangle-distinct graphs,
+\textit{Comput. Appl. Math.} \textbf{43} (2024), article no.~336.
+
+\bibitem{Zhang:26}
+Z.~Zhang,
+Regular $K_3$-irregular graphs of every regularity at least nine,
+preprint, 2026, \href{https://arxiv.org/abs/2610.08478}{arXiv:2610.08478}.
+
+\end{thebibliography}
+
+\end{document}

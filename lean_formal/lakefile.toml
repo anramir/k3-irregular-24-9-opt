@@ -1,0 +1,9 @@
+name = "opt24r9"
+version = "0.1.0"
+defaultTargets = ["Opt24r9", "AllRecords"]
+
+[[lean_lib]]
+name = "Opt24r9"
+
+[[lean_lib]]
+name = "AllRecords"

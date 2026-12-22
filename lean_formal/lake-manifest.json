@@ -1,0 +1,6 @@
+{"version": "1.2.0",
+ "packagesDir": ".lake/packages",
+ "packages": [],
+ "name": "opt24r9",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

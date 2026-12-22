@@ -1,0 +1,19 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0) — Data, Manuscript & Figures
+
+Copyright (c) 2026 Andrés Ramírez Martín (Independent Researcher)
+
+All non-software research artifacts in this repository—specifically:
+  - paper.tex, paper.pdf (manuscript)
+  - figures/*.png (publication figures)
+  - records/*.json and *.json witness files (graph certificates & logs)
+  - lean_formal/Opt24r9.lean, lean_formal/AllRecords.lean (formal statements & witnesses)
+
+are licensed under the Creative Commons Attribution 4.0 International License
+(CC BY 4.0). You are free to share and adapt these materials for any purpose,
+provided appropriate credit is given, a link to the license is provided, and
+any changes made are indicated.
+
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Note: All software source files (*.cu, *.py) are licensed separately under the
+Apache License, Version 2.0 (see LICENSE).

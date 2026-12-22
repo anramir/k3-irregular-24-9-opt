@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, manuscript, or verified graph witnesses, please cite it using the metadata below."
+type: software
+title: "Exact Minimum Triangles in 9-Regular K3-Irregular Graphs of Order 24 and a New 16-Regular Example of Order 36"
+authors:
+  - family-names: "Ramírez Martín"
+    given-names: "Andrés"
+    affiliation: "Independent Researcher"
+repository-code: "https://github.com/anramir/k3-irregular-24-9-opt"
+url: "https://github.com/anramir/k3-irregular-24-9-opt"
+license: "Apache-2.0"
+date-released: "2026-12-23"
+keywords:
+  - K3-irregular graph
+  - triangle-distinct graph
+  - regular graph
+  - Lean 4
+  - formal verification

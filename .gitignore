@@ -1,0 +1,16 @@
+/solver_k3_gpu
+/solver_k3_gpu_v2
+__pycache__/
+*.pyc
+lean_formal/.lake/
+*.tmp
+paper_render.html
+arxiv_bundle.tar.gz
+staging_drafts/
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+.DS_Store

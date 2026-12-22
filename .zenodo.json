@@ -1,0 +1,30 @@
+{
+  "title": "Exact Minimum Triangles in 9-Regular K3-Irregular Graphs of Order 24 and a New 16-Regular Example of Order 36",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Ramírez Martín, Andrés",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "keywords": [
+    "K3-irregular graph",
+    "triangle-distinct graph",
+    "regular graph",
+    "extremal graph theory",
+    "CUDA",
+    "parallel tempering",
+    "Lean 4",
+    "formal verification"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://airr.science/papers/ARR-2026-4VAZYHXK6791B9TF/",
+      "relation": "cites",
+      "scheme": "url"
+    }
+  ],
+  "description": "Resolution of Open Problem 3 of Quintero (ARR-2026-4VAZYHXK6791B9TF): exact minimum triangle count T=92 for 9-regular K3-irregular graphs of order 24 (matching the universal floor ceil(24*23/6)=92), a new connected 16-regular K3-irregular graph of order 36 (T=254, |E|=288), CUDA Parallel Tempering solver, independent Python verifier, and pure-kernel Lean 4 (v4.34.1; zero sorry, zero native_decide, standard axioms only) formal proofs."
+}
